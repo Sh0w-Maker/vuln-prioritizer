@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vuln-prioritizer · Priorización de vulnerabilidades</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <span class="logo">🛡️</span>
+      <div>
+        <h1>vuln-prioritizer</h1>
+        <p class="subtitulo">Priorización con fuentes verificadas, motor determinista e IA evaluadora</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2><span class="paso">1</span> Modelo de IA</h2>
+      <div class="fila">
+        <label>Proveedor
+          <select id="proveedor">
+            <option value="anthropic">Anthropic</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Google AI Studio (Gemini)</option>
+            <option value="deepseek">DeepSeek</option>
+          </select>
+        </label>
+        <label>Modelo
+          <input id="modelo" type="text" value="claude-3-5-haiku-latest" spellcheck="false">
+        </label>
+      </div>
+      <label class="clave">API Key
+        <div class="key-fila">
+          <input id="api_key" type="password" placeholder="sk-..." autocomplete="off">
+          <button id="btn-ojo" type="button" title="Mostrar/ocultar key">👁</button>
+        </div>
+        <small>Tu key no se guarda: solo vive en memoria durante esta solicitud. Usa la key del proveedor que elijas arriba.</small>
+      </label>
+
+      <h2><span class="paso">2</span> Fuentes de verificación externa</h2>
+      <div class="fuentes">
+        <label class="check">
+          <input type="checkbox" id="usar_nvd" checked>
+          <span><strong>NVD</strong> — severidad oficial (NIST)</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="usar_cisa_kev" checked>
+          <span><strong>CISA KEV</strong> — ¿explotación activa conocida?</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="usar_epss" checked>
+          <span><strong>EPSS</strong> — probabilidad de explotación (FIRST)</span>
+        </label>
+      </div>
+
+      <h2><span class="paso">3</span> Archivo CSV</h2>
+      <label class="file">
+        <input type="file" id="archivo" accept=".csv">
+        <span id="nombre-archivo">Seleccionar CSV con vulnerabilidades</span>
+      </label>
+      <small>Columnas: <code>cve_id, descripcion, cvss_score, activo, expuesto_internet, criticidad_activo, rol_activo, fecha_deteccion</code>. Ejemplo en <code>data/sample_vulns.csv</code>.</small>
+
+      <button id="procesar" class="btn-primario" disabled>Procesar</button>
+    </section>
+
+    <div id="estado" class="estado" hidden>
+      <div class="spinner"></div>
+      <div class="progreso-texto">
+        <div class="progreso-fila">
+          <span id="fase">Preparando…</span>
+          <span id="pct" class="pct">0%</span>
+        </div>
+        <div class="progreso-barra"><div id="barra" class="progreso-relleno"></div></div>
+      </div>
+    </div>
+
+    <div id="avisos" class="banner banner-avisos" hidden></div>
+    <div id="error" class="banner banner-error" hidden></div>
+
+    <section id="resultados" hidden>
+      <div class="card">
+        <div class="meta" id="meta"></div>
+        <div class="resumen" id="chips"></div>
+        <div class="descargas">
+          <a id="btn-html" class="btn-descarga" href="#" target="_blank">⬇ Descargar HTML</a>
+          <a id="btn-csv" class="btn-descarga" href="#" target="_blank">⬇ Descargar CSV</a>
+          <a id="btn-md" class="btn-descarga" href="#" target="_blank">⬇ Descargar MD</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tabla-wrap">
+          <table id="tabla">
+            <thead>
+              <tr>
+                <th>CVE</th>
+                <th>Activo</th>
+                <th>Base<br><small>determinista</small></th>
+                <th>Final</th>
+                <th>Ajuste de la IA</th>
+                <th>Justificación</th>
+                <th>Plan de remediación</th>
+                <th>Señales</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Demo local de seguridad · FastAPI + motor determinista + IA multi-proveedor · NVD · CISA KEV · EPSS</footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+cve_id,descripcion,cvss_score,activo,expuesto_internet,criticidad_activo,rol_activo,fecha_deteccion
+CVE-2021-44228,Ejecucion remota de codigo en biblioteca de logging Java,8.5,srv-app-java-01,si,alta,servidor de aplicaciones Java produccion,2026-11-20
+CVE-2024-99991,Vulnerabilidad en libreria de logging interna,9.8,srv-backup-test,no,baja,servidor de pruebas de backup,2026-11-18
+CVE-2024-9003,Cross-site scripting reflejado,6.1,srv-web-prod-02,si,alta,servidor web produccion,2026-11-22
+CVE-2024-9004,Denegacion de servicio en servicio de impresion,7.5,srv-print-oficina,no,baja,impresora de red oficina,2026-11-15
+CVE-2024-9005,Escalada de privilegios local,8.4,srv-bd-prod,no,alta,base de datos produccion,2026-11-19
+CVE-2024-9006,Exposicion de informacion en API interna,5.3,srv-api-interna,no,media,api de uso interno,2026-11-21
+CVE-2024-99997,RCE en panel de administracion,9.9,srv-admin-panel,si,alta,panel de administracion produccion,2026-11-23
+CVE-2024-9008,Vulnerabilidad en componente deprecado sin uso activo,8.1,srv-legacy-archivado,no,baja,servidor legacy fuera de uso,2026-11-10
+CVE-2019-11510,Lectura arbitraria de archivos en VPN SSL,8.9,vpn-gateway-01,si,alta,gateway VPN corporativo,2026-11-24
+CVE-2014-0160,Fuga de memoria en biblioteca de cifrado OpenSSL,7.2,srv-legacy-ssl,no,baja,servidor legacy con OpenSSL antiguo fuera de uso,2026-11-25
+CVE-2024-9011,Configuracion debil de cifrado TLS,6.8,srv-mail-prod,si,media,servidor de correo produccion,2026-11-17
+CVE-2024-99992,Vulnerabilidad critica en libreria sin parche disponible,9.5,srv-dev-sandbox,no,baja,entorno de desarrollo sandbox,2026-11-16

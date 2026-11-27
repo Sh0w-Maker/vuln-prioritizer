@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reporte de priorización · vuln-prioritizer</title>
+<style>
+  :root {
+    --fondo: #0b1220; --card: #121a2c; --borde: #24334f;
+    --texto: #e5ecf7; --suave: #93a4c3; --acento: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 20px; font-family: "Segoe UI", system-ui, sans-serif;
+         background: var(--fondo); color: var(--texto); line-height: 1.5; }
+  .contenedor { max-width: 1100px; margin: 0 auto; }
+  header h1 { margin: 0 0 4px; font-size: 1.5rem; color: var(--acento); }
+  .meta { color: var(--suave); font-size: .85rem; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--borde); border-radius: 12px;
+          padding: 16px 20px; margin-bottom: 20px; }
+  .avisos { border-left: 4px solid #eab308; }
+  .avisos h2 { color: #fde68a; margin-top: 0; font-size: 1rem; }
+  .avisos ul { margin: 0; padding-left: 18px; color: #fde68a; font-size: .85rem; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip { padding: 4px 14px; border-radius: 999px; font-weight: 700; font-size: .85rem;
+          border: 1px solid var(--borde); background: #1e293b; }
+  .chip-critica { background: #450a0a; color: #fecaca; border-color: #b91c1c; }
+  .chip-alta { background: #431407; color: #fed7aa; border-color: #ea580c; }
+  .chip-media { background: #422006; color: #fde68a; border-color: #ca8a04; }
+  .chip-baja { background: #052e16; color: #bbf7d0; border-color: #16a34a; }
+  .tabla-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  th, td { border-bottom: 1px solid var(--borde); padding: 10px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--suave); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
+  .cve { font-family: "Cascadia Code", Consolas, monospace; color: var(--acento); white-space: nowrap; }
+  .prio { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 700;
+          font-size: .78rem; border: 1px solid var(--borde); white-space: nowrap; }
+  .prio-critica { background: #450a0a; color: #fecaca; border-color: #b91c1c; }
+  .prio-alta { background: #431407; color: #fed7aa; border-color: #ea580c; }
+  .prio-media { background: #422006; color: #fde68a; border-color: #ca8a04; }
+  .prio-baja { background: #052e16; color: #bbf7d0; border-color: #16a34a; }
+  .prio-base { opacity: .8; font-size: .72rem; padding: 1px 8px; background: #1e293b; color: #cbd5e1; }
+  .flecha-arriba { color: #f87171; font-weight: 800; }
+  .flecha-abajo { color: #4ade80; font-weight: 800; }
+  .ajuste { font-size: .82rem; color: #cbd5e1; max-width: 220px; }
+  .badge { display: inline-block; margin: 1px 3px 1px 0; padding: 1px 8px; border-radius: 6px;
+           font-size: .7rem; background: #1e293b; border: 1px solid #334155; white-space: nowrap; }
+  .badge-kev { color: #fca5a5; border-color: #b91c1c; }
+  .badge-epss { color: #a5b4fc; }
+  .badge-dif { color: #fdba74; border-color: #c2410c; }
+  .badge-sin { color: #fbbf24; border-color: #b45309; }
+  .badge a { color: #7dd3fc; text-decoration: none; }
+  .detalle h3 { color: var(--acento); font-size: 1rem; margin: 24px 0 6px; }
+  .detalle dl { margin: 0; font-size: .85rem; }
+  .detalle dt { color: var(--suave); font-weight: 600; margin-top: 6px; }
+  .detalle dd { margin: 0 0 4px; color: var(--texto); }
+  footer { margin-top: 24px; color: var(--suave); font-size: .78rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="contenedor">
+  <header>
+    <h1>🛡️ Reporte de priorización de vulnerabilidades</h1>
+    <div class="meta">
+      Generado: {{ meta.fecha }} ·
+      IA: {% if meta.uso_ia %}{{ meta.proveedor }} / {{ meta.modelo }}{% else %}fallback determinista (sin IA){% endif %} ·
+      Fuentes: {{ meta.fuentes | join(", ") or "ninguna" }} ·
+      Total: {{ meta.total }}
+    </div>
+  </header>
+
+  {% if avisos %}
+  <div class="card avisos">
+    <h2>⚠ Avisos de la corrida</h2>
+    <ul>{% for aviso in avisos %}<li>{{ aviso }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1rem;color:var(--suave);">Resumen por prioridad final</h2>
+    <div class="chips">
+      <span class="chip chip-critica">CRÍTICA: {{ conteo["CRITICA"] }}</span>
+      <span class="chip chip-alta">ALTA: {{ conteo["ALTA"] }}</span>
+      <span class="chip chip-media">MEDIA: {{ conteo["MEDIA"] }}</span>
+      <span class="chip chip-baja">BAJA: {{ conteo["BAJA"] }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tabla-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>CVE</th><th>Activo</th><th>Base (determinista)</th><th>Final</th>
+            <th>Ajuste de la IA</th><th>Justificación</th><th>Plan de remediación</th><th>Señales</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td class="cve">{{ item.cve_id }}</td>
+            <td>{{ item.activo }}</td>
+            <td>
+              <span class="prio prio-base" title="{{ item.desglose_base }}">{{ item.prioridad_base }}</span>
+              <div style="font-size:.68rem;color:var(--suave);">{{ item.score_base }} pts</div>
+            </td>
+            <td>
+              <span class="prio prio-{{ item.prioridad_final | lower }}">
+                {{ item.prioridad_final }}
+                {% if mapa[item.prioridad_final] > mapa[item.prioridad_base] %}<span class="flecha-arriba"> ↑</span>{% endif %}
+                {% if mapa[item.prioridad_final] < mapa[item.prioridad_base] %}<span class="flecha-abajo"> ↓</span>{% endif %}
+              </span>
+            </td>
+            <td class="ajuste">{{ item.razon_ajuste if item.razon_ajuste else "—" }}</td>
+            <td>{{ item.justificacion }}</td>
+            <td>{{ item.plan_remediacion }}</td>
+            <td>
+              {% if item.cvss_escaner_vs_nvd_difiere %}<span class="badge badge-dif">⚠ CVSS escáner ≠ NVD</span>{% endif %}
+              {% if item.nvd_encontrado %}<span class="badge"><a href="https://nvd.nist.gov/vuln/detail/{{ item.cve_id }}" target="_blank" rel="noopener">🔍 NVD</a></span>{% endif %}
+              {% if item.en_cisa_kev %}<span class="badge badge-kev">🔥 Explotación activa (KEV)</span>{% endif %}
+              {% if item.epss_score is not none %}<span class="badge badge-epss">📊 EPSS {{ "%.1f" | format(item.epss_score * 100) }}%</span>{% endif %}
+              {% if item.sin_verificacion_externa %}<span class="badge badge-sin">❓ Sin verificación externa</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card detalle">
+    <h2 style="margin-top:0;font-size:1rem;color:var(--suave);">Detalle por vulnerabilidad</h2>
+    {% for item in items %}
+    <h3>{{ loop.index }}. {{ item.cve_id }} — {{ item.prioridad_final }} (base: {{ item.prioridad_base }})</h3>
+    <dl>
+      <dt>Activo</dt><dd>{{ item.activo }} — {{ item.rol_activo }} (expuesto: {{ "sí" if item.expuesto_internet else "no" }}, criticidad: {{ item.criticidad_activo }})</dd>
+      <dt>Severidad</dt><dd>CVSS escáner: {{ item.cvss_escaner }} · CVSS NVD: {{ item.cvss_nvd if item.cvss_nvd is not none else "no encontrado" }}</dd>
+      <dt>Score determinista</dt><dd>{{ item.score_base }} — {{ item.desglose_base }}</dd>
+      <dt>Ajuste de la IA</dt><dd>{{ item.razon_ajuste if item.razon_ajuste else "Sin cambio respecto a la base." }}</dd>
+      <dt>Justificación</dt><dd>{{ item.justificacion }}</dd>
+      <dt>Plan de remediación</dt><dd>{{ item.plan_remediacion }}</dd>
+    </dl>
+    {% endfor %}
+  </div>
+
+  <footer>Generado por vuln-prioritizer-web · motor determinista + IA evaluadora · NVD · CISA KEV · EPSS</footer>
+</div>
+</body>
+</html>
